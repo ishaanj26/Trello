@@ -7,13 +7,6 @@ const { authMiddleware } = require("./middleware")
 const mongoose = require("mongoose");
 const { User, Organization } = require("./database/schema/User");
 
-const USERS = [];
-
-const ORGANIZATIONS = [];
-
-const BOARDS = [];
-
-const ISSUES = [];
 
 const app = express();
 app.use(express.json());
@@ -160,19 +153,20 @@ app.get("/organization", authMiddleware, async (req, res) => {
             })
             return
         }
+
+        const members = await User.find({ _id: organization.members });
+
         // To be fixed
-        // res.json({
-        //     organization: {
-        //         ...organization,
-        //         members: organization.members.map( memberId => {
-        //             const user =  User.findById(memberId);
-        //             return {
-        //                 id: user.id,
-        //                 username: user.username
-        //             }
-        //         })
-        //     }
-        // })
+        res.json({
+            organization: {
+                title: organization.title,
+                description: organization.description,
+                members: members.map(member => ({
+                    username: member.username,
+                    id: member._id
+                }))
+            }
+        })
     } catch (e) {
         res.status(500).json({
             message: "Error fetching org",
